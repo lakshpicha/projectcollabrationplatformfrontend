@@ -1,0 +1,26 @@
+:root {
+  /* Colors */
+  --color-bg-primary: #0B0C10; /* Dark Navy */
+  --color-bg-secondary: #1F2833;
+  --color-bg-glass: rgba(31, 40, 51, 0.6);
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #C5C6C7;
+  
+  --color-accent-blue: #45f3ff;
+  --color-accent-purple: #6a00ff;
+  
+  --color-border: rgba(69, 243, 255, 0.2);
+  --color-border-glow: rgba(69, 243, 255, 0.5);
+
+  /* Shadows & Glows */
+  --glow-primary: 0 0 10px rgba(69, 243, 255, 0.5), 0 0 20px rgba(69, 243, 255, 0.3);
+  --glow-purple: 0 0 10px rgba(106, 0, 255, 0.5), 0 0 20px rgba(106, 0, 255, 0.3);
+  --box-shadow-card: 0 4px 6px rgba(0, 0, 0, 0.3);
+  
+  /* Typography */
+  --font-main: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  
+  /* Transitions */
+  --transition-fast: 0.2s ease-in-out;
+  --transition-normal: 0.3s ease-in-out;
+}

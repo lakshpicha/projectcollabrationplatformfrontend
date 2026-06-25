@@ -1,0 +1,116 @@
+/* Beginner friendly CSS */
+.pageWrapper {
+  padding: 40px 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  color: white;
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  background-color: #1F2833;
+  padding: 30px;
+  border-radius: 10px;
+  border: 1px solid #45f3ff;
+  margin-bottom: 30px;
+}
+
+.avatar {
+  background-color: #45f3ff;
+  color: #0B0C10;
+  font-size: 36px;
+  font-weight: bold;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 30px;
+}
+
+.userInfo h1 {
+  margin-bottom: 5px;
+  font-size: 32px;
+}
+
+.role {
+  color: #cccccc;
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.links a {
+  color: #45f3ff;
+  text-decoration: underline;
+  margin-right: 15px;
+}
+
+.mainContent {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.leftColumn {
+  flex: 1;
+  min-width: 250px;
+}
+
+.rightColumn {
+  flex: 2;
+  min-width: 300px;
+}
+
+.sectionCard {
+  background-color: #1F2833;
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  margin-bottom: 25px;
+}
+
+.sectionCard h2 {
+  border-bottom: 2px solid #45f3ff;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+.tagsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag {
+  background-color: #0B0C10;
+  color: #45f3ff;
+  border: 1px solid #45f3ff;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.list li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.list p {
+  color: #cccccc;
+  margin-top: 5px;
+}

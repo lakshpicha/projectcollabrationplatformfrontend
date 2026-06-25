@@ -1,0 +1,100 @@
+/* Beginner friendly CSS */
+.adminContainer {
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: white;
+}
+
+.pageTitle {
+  font-size: 32px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #333;
+  padding-bottom: 15px;
+}
+
+.statsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.statCard {
+  background-color: #1F2833;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 25px;
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.statInfo h3 {
+  font-size: 16px;
+  color: #cccccc;
+  margin-bottom: 5px;
+}
+
+.number {
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+}
+
+.tableSection {
+  background-color: #1F2833;
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #333;
+}
+
+.tableSection h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+.tableResponsive {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+}
+
+.table th {
+  color: #45f3ff;
+  font-weight: bold;
+}
+
+.table td {
+  color: #cccccc;
+}
+
+.btn {
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+.approveBtn {
+  background-color: #00ff88;
+  color: #0B0C10;
+}
+
+.rejectBtn {
+  background-color: transparent;
+  border: 1px solid #ff4545;
+  color: #ff4545;
+}

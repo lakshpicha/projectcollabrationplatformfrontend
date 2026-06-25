@@ -1,0 +1,59 @@
+/* Beginner friendly CSS */
+.container {
+  padding: 40px 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+  color: white;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.header h1 {
+  font-size: 40px;
+  margin-bottom: 15px;
+  color: #45f3ff;
+}
+
+.header p {
+  font-size: 18px;
+  color: #cccccc;
+}
+
+.cardContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.card {
+  background-color: #1F2833;
+  border: 1px solid #45f3ff;
+  border-radius: 10px;
+  padding: 30px;
+  width: 300px;
+  text-align: center;
+}
+
+.card:hover {
+  background-color: #2b3847;
+}
+
+.iconBox {
+  margin-bottom: 20px;
+}
+
+.card h2 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: white;
+}
+
+.card p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #cccccc;
+}

@@ -1,0 +1,140 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: rgba(11, 12, 16, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--box-shadow-card);
+}
+
+.navContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.logoIcon {
+  color: var(--color-accent-blue);
+  filter: drop-shadow(0 0 8px rgba(69, 243, 255, 0.6));
+}
+
+.navLinks {
+  display: flex;
+  gap: 2rem;
+}
+
+.navItem {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: var(--transition-fast);
+  position: relative;
+}
+
+.navItem:hover, .active {
+  color: var(--color-accent-blue);
+  text-shadow: 0 0 8px rgba(69, 243, 255, 0.4);
+}
+
+.navItem::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background-color: var(--color-accent-blue);
+  transition: var(--transition-fast);
+  box-shadow: var(--glow-primary);
+}
+
+.navItem:hover::after, .active::after {
+  width: 100%;
+}
+
+.loginBtn {
+  padding: 0.6rem 1.5rem;
+  background: transparent;
+  color: var(--color-accent-blue);
+  border: 1px solid var(--color-accent-blue);
+  border-radius: 4px;
+  font-weight: 600;
+  transition: var(--transition-fast);
+  box-shadow: 0 0 5px rgba(69, 243, 255, 0.1);
+}
+
+.loginBtn:hover {
+  background: var(--color-accent-blue);
+  color: var(--color-bg-primary);
+  box-shadow: var(--glow-primary);
+}
+
+.hamburger {
+  display: none;
+  color: var(--color-text-primary);
+}
+
+/* Mobile Menu */
+.mobileMenu {
+  display: none;
+  background-color: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobileNavLinks {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 2rem;
+  gap: 1rem;
+}
+
+.mobileNavItem {
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  padding: 0.5rem 0;
+  display: block;
+}
+
+.mobileNavItem.active {
+  color: var(--color-accent-blue);
+}
+
+.mobileLoginBtn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--color-accent-blue);
+  color: var(--color-bg-primary);
+  border-radius: 4px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .navLinks, .navActions {
+    display: none;
+  }
+  
+  .hamburger {
+    display: block;
+  }
+  
+  .mobileMenu {
+    display: block;
+  }
+}

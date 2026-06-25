@@ -1,0 +1,99 @@
+/* ===== About Page Styles ===== */
+.about-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 50px 20px;
+}
+
+.about-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.about-header h1 {
+  font-size: 40px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 10px;
+}
+
+.accent {
+  color: #5a4fcf;
+}
+
+.about-header p {
+  font-size: 18px;
+  color: #666;
+}
+
+/* Text sections with left border */
+.about-section {
+  padding: 30px 24px;
+  border-left: 4px solid #5a4fcf;
+  background-color: #fff;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 30px;
+  position: relative;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5a4fcf;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.about-section h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+}
+
+.about-section p {
+  font-size: 16px;
+  color: #555;
+  line-height: 1.8;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 50px;
+  justify-content: center;
+}
+
+.stat-item {
+  background-color: #fff;
+  border: 1px solid #e8e4da;
+  border-radius: 10px;
+  padding: 24px 32px;
+  text-align: center;
+  min-width: 140px;
+  flex: 1;
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #5a4fcf;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .about-header h1 {
+    font-size: 30px;
+  }
+
+  .stat-item {
+    min-width: 120px;
+  }
+}
