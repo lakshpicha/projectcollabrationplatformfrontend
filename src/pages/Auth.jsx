@@ -74,13 +74,58 @@ const Auth = () => {
     /[0-9]/.test(pw) &&
     /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(pw);
 
-  // ── Handlers ──
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (!email || !password) return showToast('Please fill in all fields.', 'error');
-    showToast(`Welcome back! Logged in as ${email} 🎉`);
-    resetFields();
+  const persistAuthSession = (data = {}) => {
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+    }
+
+    if (data.user) {
+      localStorage.setItem('user', JSON.stringify(data.user));
+    }
+
+    localStorage.setItem('authSession', 'true');
+    window.dispatchEvent(new Event('authStateChanged'));
   };
+
+  // ── Handlers ──
+ const handleLogin = async (e) => {
+  e.preventDefault();
+
+  if (!email || !password) {
+    return showToast("Please fill in all fields.", "error");
+  }
+
+  try {
+    const response = await axios.post(
+      "http://localhost:3000/auth/login",
+      {
+        email: email,
+        password: password,
+      }
+    );
+
+    console.log(response.data);
+
+    persistAuthSession(response.data);
+
+    showToast(
+      response.data.message || "Login Successful!"
+    );
+
+    resetFields();
+
+    // Redirect after login (optional)
+    // window.location.href = "/dashboard";
+
+  } catch (error) {
+    console.log(error);
+
+    showToast(
+      error.response?.data?.message || "Login Failed",
+      "error"
+    );
+  }
+};
 const handleSignup = async (e) => {
   e.preventDefault();
 
@@ -106,6 +151,7 @@ const handleSignup = async (e) => {
       }
     );
 
+    persistAuthSession(response.data);
     showToast(response.data.message || "Account Created Successfully!");
 
     resetFields();

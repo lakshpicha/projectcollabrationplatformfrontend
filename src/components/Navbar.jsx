@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Rocket, UserCircle, Bell, Users, Mail } from 'lucide-react';
 
 import ConnectionDropdown from './ConnectionDropdown';
@@ -17,10 +17,14 @@ import './Navbar.css';
 
 const Navbar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const navRef = useRef(null);
 
   // ── Mobile menu ──
   const [isOpen, setIsOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    Boolean(localStorage.getItem('token') || localStorage.getItem('authSession'))
+  );
 
   // ── Which dropdown is open (null | 'connections' | 'invitations' | 'notifications') ──
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -45,6 +49,21 @@ const Navbar = () => {
   ];
 
   const isActive = (path) => location.pathname === path;
+
+  useEffect(() => {
+    const syncAuthState = () => {
+      setIsAuthenticated(Boolean(localStorage.getItem('token') || localStorage.getItem('authSession')));
+    };
+
+    syncAuthState();
+    window.addEventListener('authStateChanged', syncAuthState);
+    window.addEventListener('storage', syncAuthState);
+
+    return () => {
+      window.removeEventListener('authStateChanged', syncAuthState);
+      window.removeEventListener('storage', syncAuthState);
+    };
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -96,6 +115,18 @@ const Navbar = () => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
 
   const handleClearAll = () => setNotifications([]);
+
+  const handleAuthAction = (e) => {
+    if (!isAuthenticated) return;
+
+    e.preventDefault();
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('authSession');
+    setIsAuthenticated(false);
+    window.dispatchEvent(new Event('authStateChanged'));
+    navigate('/');
+  };
 
   return (
     <nav className="navbar" ref={navRef}>
@@ -191,8 +222,14 @@ const Navbar = () => {
             <UserCircle size={22} />
           </Link>
 
-          {/* Login */}
-          <Link to="/auth" className="login-btn">Login</Link>
+          {/* Auth */}
+          {isAuthenticated ? (
+            <Link to="/" className="login-btn" onClick={handleAuthAction}>
+              Logout
+            </Link>
+          ) : (
+            <Link to="/auth" className="login-btn">Login</Link>
+          )}
         </div>
 
         {/* ── Hamburger ── */}
@@ -214,9 +251,22 @@ const Navbar = () => {
             ))}
             <li><Link to="/profile" onClick={() => setIsOpen(false)}>Profile</Link></li>
             <li>
-              <Link to="/auth" className="mobile-login-btn" onClick={() => setIsOpen(false)}>
-                Login / Signup
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  to="/"
+                  className="mobile-login-btn"
+                  onClick={(e) => {
+                    handleAuthAction(e);
+                    setIsOpen(false);
+                  }}
+                >
+                  Logout
+                </Link>
+              ) : (
+                <Link to="/auth" className="mobile-login-btn" onClick={() => setIsOpen(false)}>
+                  Login / Signup
+                </Link>
+              )}
             </li>
           </ul>
         </div>

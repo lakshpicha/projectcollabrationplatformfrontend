@@ -1,11 +1,71 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   GitFork, ExternalLink, X, Upload, FileText,
   CheckCircle, Sparkles, Trash2, Award, Code, Briefcase,
-  Download, Eye
+  Download, Eye, Mail, MapPin
 } from 'lucide-react';
 import { readFileAsText, extractSkillsFromText, SCAN_STEPS } from '../utils/resumeParser';
 import './Profile.css';
+
+const createDefaultProfile = (userData = {}) => {
+  const normalizeList = (value, fallback) => {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') {
+      return value.split(',').map((item) => item.trim()).filter(Boolean);
+    }
+    return fallback;
+  };
+
+  const skills = normalizeList(userData.skills, ['React', 'JavaScript', 'CSS', 'Node.js']);
+  const techStack = normalizeList(userData.techStack, ['React', 'Node.js', 'MongoDB']);
+  const mergedSkills = [...new Set([...skills, ...techStack])];
+  const storedPhoto = typeof window !== 'undefined' ? localStorage.getItem('profilePhoto') : null;
+
+  return {
+    name: userData.name || userData.username || 'Sejal Gite',
+    role: userData.role || 'Computer Science Student',
+    bio: userData.bio || 'Passionate developer who loves building real-world products and participating in hackathons.',
+    skills: mergedSkills,
+    github: userData.github || 'https://github.com/lakshpicha',
+    linkedin: userData.linkedin || 'https://www.linkedin.com/in/sejal-gite-38b7883a6/',
+    techStack: mergedSkills,
+    previousProjects: [
+      { title: 'AI Study Assistant', role: 'Frontend Developer', desc: 'Built the UI using React and integrated OpenAI API.' },
+      { title: 'EcoTrack',           role: 'Full Stack',         desc: 'Created the REST API and integrated MongoDB.' },
+    ],
+    hackathons: [
+      { name: 'Global Hack 2026',    team: 'CodeCrafters',  result: 'Top 10 Finalist' },
+      { name: 'FinTech Buildathon',  team: 'MoneyMakers',   result: 'Participant' },
+    ],
+    resumeFileName: userData.resumeFileName || null,
+    email: userData.email || '',
+    city: userData.city || '',
+    state: userData.state || '',
+    profilePhoto: userData.profilePhoto || storedPhoto || null,
+  };
+};
+
+const getStoredProfile = () => {
+  try {
+    const savedProfile = localStorage.getItem('profileData');
+    if (savedProfile) {
+      return createDefaultProfile(JSON.parse(savedProfile));
+    }
+  } catch {
+    // ignore failed parse and fall through
+  }
+
+  try {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      return createDefaultProfile(JSON.parse(savedUser));
+    }
+  } catch {
+    // ignore failed parse and fall through
+  }
+
+  return createDefaultProfile();
+};
 
 const Profile = () => {
   const [showEditModal, setShowEditModal]       = useState(false);
@@ -20,36 +80,43 @@ const Profile = () => {
   const [dragOver, setDragOver]                 = useState(false);
 
   const fileInputRef = useRef(null);
+  const photoInputRef = useRef(null);
 
-  const [profile, setProfile] = useState({
-    name: 'Sejal Gite',
-    role: 'Computer Science Student',
-    bio: 'Passionate developer who loves building real-world products and participating in hackathons.',
-    skills: ['React', 'JavaScript', 'CSS', 'Node.js'],
-    github: 'https://github.com/lakshpicha',
-    linkedin: 'https://www.linkedin.com/in/sejal-gite-38b7883a6/',
-    // Extra profile fields
-    techStack: ['React', 'Node.js', 'MongoDB'],
-    previousProjects: [
-      { title: 'AI Study Assistant', role: 'Frontend Developer', desc: 'Built the UI using React and integrated OpenAI API.' },
-      { title: 'EcoTrack',           role: 'Full Stack',         desc: 'Created the REST API and integrated MongoDB.' },
-    ],
-    hackathons: [
-      { name: 'Global Hack 2026',    team: 'CodeCrafters',  result: 'Top 10 Finalist' },
-      { name: 'FinTech Buildathon',  team: 'MoneyMakers',   result: 'Participant' },
-    ],
-    resumeFileName: null,
-  });
+  const [profile, setProfile] = useState(() => getStoredProfile());
 
-  const [editForm, setEditForm] = useState({
-    ...profile,
-    skills: profile.skills.join(', '),
-    techStack: profile.techStack.join(', '),
+  const [editForm, setEditForm] = useState(() => {
+    const initialProfile = getStoredProfile();
+    return {
+      ...initialProfile,
+      skills: initialProfile.skills.join(', '),
+      techStack: initialProfile.techStack.join(', '),
+    };
   });
 
   const [uploadedResumeFile, setUploadedResumeFile] = useState(null);
 
-  const initials = profile.name.split(' ').map((n) => n[0]).join('');
+  useEffect(() => {
+    const syncProfile = () => {
+      const storedProfile = getStoredProfile();
+      setProfile(storedProfile);
+      setEditForm({
+        ...storedProfile,
+        skills: storedProfile.skills.join(', '),
+        techStack: storedProfile.techStack.join(', '),
+      });
+    };
+
+    syncProfile();
+    window.addEventListener('authStateChanged', syncProfile);
+    window.addEventListener('storage', syncProfile);
+
+    return () => {
+      window.removeEventListener('authStateChanged', syncProfile);
+      window.removeEventListener('storage', syncProfile);
+    };
+  }, []);
+
+  const initials = profile.name.split(' ').filter(Boolean).map((n) => n[0]).join('');
 
   // ── Download, View and Delete Resume ──
   const handleDownloadResume = (e) => {
@@ -100,17 +167,79 @@ const Profile = () => {
   };
 
   // ── Edit profile ──
+  const persistProfile = (nextProfile) => {
+    localStorage.setItem('profileData', JSON.stringify(nextProfile));
+
+    if (nextProfile.profilePhoto) {
+      localStorage.setItem('profilePhoto', nextProfile.profilePhoto);
+    } else {
+      localStorage.removeItem('profilePhoto');
+    }
+
+    try {
+      const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+      localStorage.setItem(
+        'user',
+        JSON.stringify({
+          ...storedUser,
+          ...nextProfile,
+          skills: nextProfile.skills,
+          techStack: nextProfile.techStack,
+          profilePhoto: nextProfile.profilePhoto,
+        })
+      );
+    } catch {
+      // ignore write issues
+    }
+  };
+
   const handleEditChange = (e) =>
     setEditForm({ ...editForm, [e.target.name]: e.target.value });
 
   const handleSave = (e) => {
     e.preventDefault();
-    setProfile({
+    const skillList = editForm.skills
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const nextProfile = {
+      ...profile,
       ...editForm,
-      skills:    editForm.skills.split(',').map((s) => s.trim()).filter(Boolean),
-      techStack: editForm.techStack.split(',').map((s) => s.trim()).filter(Boolean),
-    });
+      name: editForm.name.trim(),
+      role: editForm.role.trim(),
+      bio: editForm.bio.trim(),
+      skills: skillList,
+      techStack: skillList,
+      github: editForm.github.trim(),
+      linkedin: editForm.linkedin.trim(),
+      email: editForm.email.trim(),
+      city: editForm.city.trim(),
+      state: editForm.state.trim(),
+    };
+
+    setProfile(nextProfile);
+    persistProfile(nextProfile);
     setShowEditModal(false);
+  };
+
+  const handlePhotoSelected = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const nextProfile = { ...profile, profilePhoto: reader.result };
+      setProfile(nextProfile);
+      persistProfile(nextProfile);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   // ── Resume Upload ──
@@ -204,16 +333,35 @@ const Profile = () => {
   const removeSkillFromScan = (skill) =>
     setScannedSkills((prev) => prev.filter((s) => s !== skill));
 
+  const displaySkills = [...new Set([...(profile.skills || []), ...(profile.techStack || [])])];
+
   return (
     <div className="profile-page">
 
       {/* ── Profile Header ── */}
       <div className="profile-header">
-        <div className="avatar">{initials}</div>
+        <div className="avatar-wrapper">
+          <button type="button" className="avatar-btn" onClick={() => photoInputRef.current?.click()} title="Upload profile photo">
+            {profile.profilePhoto ? (
+              <img src={profile.profilePhoto} alt={profile.name} className="avatar-image" />
+            ) : (
+              <span>{initials}</span>
+            )}
+          </button>
+          <input ref={photoInputRef} type="file" accept="image/*" className="hidden-file-input" onChange={handlePhotoSelected} />
+        </div>
         <div className="profile-info">
           <h1>{profile.name}</h1>
           <p className="role">{profile.role}</p>
           <p className="bio">{profile.bio}</p>
+          <div className="profile-meta-row">
+            {profile.email && (
+              <span className="profile-meta-item"><Mail size={14} /> {profile.email}</span>
+            )}
+            {(profile.city || profile.state) && (
+              <span className="profile-meta-item"><MapPin size={14} /> {[profile.city, profile.state].filter(Boolean).join(', ')}</span>
+            )}
+          </div>
 
           {profile.resumeFileName && (
             <div className="resume-badge">
@@ -275,27 +423,17 @@ const Profile = () => {
       {/* ── Profile Body ── */}
       <div className="profile-body">
 
-        {/* Skills */}
+        {/* Skills & Tech Stack */}
         <div className="section-card">
           <div className="section-title-row">
-            <h2><Code size={18} /> Skills</h2>
+            <h2><Code size={18} /> Skills & Tech Stack</h2>
             {profile.resumeFileName && (
               <span className="ai-scanned-label"><Sparkles size={12} /> AI Scanned</span>
             )}
           </div>
           <div className="tags-row">
-            {profile.skills.map((skill) => (
+            {displaySkills.map((skill) => (
               <span key={skill} className="skill-tag">{skill}</span>
-            ))}
-          </div>
-        </div>
-
-        {/* Tech Stack */}
-        <div className="section-card">
-          <h2><Sparkles size={18} /> Tech Stack</h2>
-          <div className="tags-row">
-            {profile.techStack.map((t) => (
-              <span key={t} className="tech-tag">{t}</span>
             ))}
           </div>
         </div>
@@ -480,6 +618,23 @@ const Profile = () => {
 
             <form className="modal-form" onSubmit={handleSave}>
               <div className="form-group">
+                <label>Profile Photo</label>
+                <div className="edit-photo-row">
+                  <button type="button" className="avatar-edit-btn" onClick={() => photoInputRef.current?.click()}>
+                    {profile.profilePhoto ? (
+                      <img src={profile.profilePhoto} alt="Profile" className="avatar-image" />
+                    ) : (
+                      <span>{initials}</span>
+                    )}
+                  </button>
+                  <div className="edit-photo-copy">
+                    <p>Click the avatar to change your profile photo.</p>
+                    <small>PNG, JPG, or WEBP images are supported.</small>
+                  </div>
+                </div>
+                <input ref={photoInputRef} type="file" accept="image/*" className="hidden-file-input" onChange={handlePhotoSelected} />
+              </div>
+              <div className="form-group">
                 <label>Full Name</label>
                 <input name="name" value={editForm.name} onChange={handleEditChange} required />
               </div>
@@ -492,12 +647,20 @@ const Profile = () => {
                 <textarea name="bio" value={editForm.bio} onChange={handleEditChange} rows={3} />
               </div>
               <div className="form-group">
-                <label>Skills (comma-separated)</label>
-                <input name="skills" value={editForm.skills} onChange={handleEditChange} placeholder="React, Python, Design..." />
+                <label>Email</label>
+                <input name="email" type="email" value={editForm.email} onChange={handleEditChange} placeholder="you@example.com" />
               </div>
               <div className="form-group">
-                <label>Tech Stack (comma-separated)</label>
-                <input name="techStack" value={editForm.techStack} onChange={handleEditChange} placeholder="React, Node.js, MongoDB..." />
+                <label>City</label>
+                <input name="city" value={editForm.city} onChange={handleEditChange} placeholder="Mumbai" />
+              </div>
+              <div className="form-group">
+                <label>State</label>
+                <input name="state" value={editForm.state} onChange={handleEditChange} placeholder="Maharashtra" />
+              </div>
+              <div className="form-group">
+                <label>Skills / Tech Stack (comma-separated)</label>
+                <input name="skills" value={editForm.skills} onChange={handleEditChange} placeholder="React, Python, Design..." />
               </div>
               <div className="form-group">
                 <label>GitHub Link</label>

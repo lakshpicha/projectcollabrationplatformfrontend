@@ -18,7 +18,13 @@
   flex-wrap: wrap;
 }
 
-.avatar {
+.avatar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-btn {
   width: 80px;
   height: 80px;
   min-width: 80px;
@@ -30,6 +36,16 @@
   justify-content: center;
   font-size: 28px;
   font-weight: 700;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-info { flex: 1; }
@@ -53,6 +69,24 @@
   color: #666;
   line-height: 1.6;
   margin: 0 0 14px;
+}
+
+.profile-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.profile-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #555;
+  background: #f7f7fb;
+  padding: 5px 10px;
+  border-radius: 999px;
 }
 
 /* Resume badge */
@@ -262,6 +296,41 @@
   border: 1px solid #ddd;
   padding: 5px 13px;
   border-radius: 20px;
+  font-size: 12px;
+}
+
+.edit-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.avatar-edit-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid #c9c4da;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #5a4fcf, #818cf8);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edit-photo-copy p {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: #444;
+}
+
+.edit-photo-copy small {
+  color: #777;
   font-size: 12px;
 }
 
